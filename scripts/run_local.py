@@ -80,8 +80,9 @@ def link_results(run_base: Path, results_root: Path) -> None:
 
 def default_tag(config: dict) -> str:
     tag = datetime.now(KST).strftime("%Y%m%d_%H%M") + "_cpu"
-    if config["training"].get("fixed_steps"):
-        tag += "_lambda_sweep"
+    fixed = config["training"].get("fixed_steps")
+    if fixed:  # λ 경향 실험(여러 λ)이면 lambda_sweep, 학습 길이 실험(λ 하나)이면 고정 길이를 이름에
+        tag += "_lambda_sweep" if len(config.get("arms", {})) > 1 else f"_fixed{int(fixed)}"
     if "haegeum" in config["piece_config"]:
         tag += "_haegeum"
     return tag
